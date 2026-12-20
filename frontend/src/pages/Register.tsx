@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { authApi } from "../api/client";
+import { authApi, getErrorMessage } from "../api/client";
 import { useAuthStore } from "../stores/authStore";
 import PipeForgeLogo from "../components/PipeForgeLogo";
 
@@ -25,6 +25,8 @@ export default function Register() {
     e.preventDefault();
     if (password !== confirm) { toast.error("Passwords do not match."); return; }
     if (password.length < 8) { toast.error("Password must be at least 8 characters."); return; }
+    if (!/[A-Z]/.test(password)) { toast.error("Password must contain at least one uppercase letter."); return; }
+    if (!/\d/.test(password)) { toast.error("Password must contain at least one digit."); return; }
     setLoading(true);
     try {
       await authApi.register(email, password);
@@ -34,10 +36,7 @@ export default function Register() {
       toast.success("Account created! Welcome to PipeForge.");
       navigate("/dashboard");
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        "Registration failed.";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Registration failed."));
     } finally {
       setLoading(false);
     }
@@ -131,7 +130,7 @@ export default function Register() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {([
               { id: "email",    label: "Email",            type: "email",    value: email,    set: setEmail,    ph: "you@company.com" },
-              { id: "pw",       label: "Password",         type: "password", value: password, set: setPassword, ph: "min 8 characters" },
+              { id: "pw",       label: "Password",         type: "password", value: password, set: setPassword, ph: "8+ chars, 1 uppercase, 1 digit" },
               { id: "confirm",  label: "Confirm Password", type: "password", value: confirm,  set: setConfirm,  ph: "repeat password"  },
             ] as const).map(({ id, label, type, value, set, ph }) => (
               <div key={id}>

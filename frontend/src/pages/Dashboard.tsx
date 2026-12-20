@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { Zap } from "lucide-react";
-import { sourcesApi } from "../api/client";
+import { sourcesApi, getErrorMessage } from "../api/client";
 import AppNav from "../components/AppNav";
 import FileDropzone from "../components/FileDropzone";
 import SourcesTable from "../components/SourcesTable";
@@ -48,11 +48,7 @@ export default function Dashboard() {
       qc.invalidateQueries({ queryKey: ["sources"] });
     },
     onError: (err: unknown) => {
-      const detail =
-        err && typeof err === "object" && "response" in err
-          ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
-          : undefined;
-      toast.error(detail ?? "Upload failed. Check file type and try again.");
+      toast.error(getErrorMessage(err, "Upload failed. Check file type and try again."));
     },
   });
 
@@ -65,11 +61,7 @@ export default function Dashboard() {
       qc.invalidateQueries({ queryKey: ["sources"] });
     },
     onError: (err: unknown) => {
-      const detail =
-        err && typeof err === "object" && "response" in err
-          ? (err as { response?: { data?: { detail?: string } } }).response?.data?.detail
-          : undefined;
-      toast.error(detail ?? "Database connection failed.");
+      toast.error(getErrorMessage(err, "Database connection failed."));
     },
   });
 

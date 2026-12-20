@@ -4,18 +4,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowLeft, Play, Loader2 } from "lucide-react";
-import { sourcesApi, pipelinesApi, executionsApi } from "../api/client";
+import { sourcesApi, pipelinesApi, executionsApi, getErrorMessage } from "../api/client";
 import { usePipelineStore } from "../stores/pipelineStore";
 import NLInputPanel from "../components/NLInputPanel";
 import CodeViewer from "../components/CodeViewer";
 import DAGCanvas from "../components/DAGCanvas";
 
 function extractErrorMessage(err: unknown, fallback: string): string {
-  if (err && typeof err === "object" && "response" in err) {
-    const res = (err as { response?: { data?: { detail?: string } } }).response;
-    if (res?.data?.detail) return res.data.detail;
-  }
-  return fallback;
+  return getErrorMessage(err, fallback);
 }
 
 export default function PipelineBuilder() {

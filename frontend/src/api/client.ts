@@ -20,6 +20,22 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// FastAPI returns `detail` as a string for HTTPException, but as an array of
+// {type, loc, msg, input, ctx} objects for 422 validation errors. Always reduce
+// it to a string — passing the raw array to a toast crashes React (error #31).
+export function getErrorMessage(err: unknown, fallback: string): string {
+  const detail = (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+  if (typeof detail === "string" && detail) return detail;
+  if (Array.isArray(detail)) {
+    const msgs = detail
+      .map((d) => (d && typeof d === "object" && "msg" in d ? String(d.msg) : null))
+      .filter((m): m is string => !!m)
+      .map((m) => m.replace(/^Value error, /, ""));
+    if (msgs.length) return msgs.join(". ");
+  }
+  return fallback;
+}
+
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
 export interface AuthUser {

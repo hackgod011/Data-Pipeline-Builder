@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { authApi } from "../api/client";
+import { authApi, getErrorMessage } from "../api/client";
 import { useAuthStore } from "../stores/authStore";
 import PipeForgeLogo from "../components/PipeForgeLogo";
 
@@ -64,10 +64,7 @@ export default function Login() {
       toast.success("Welcome back!");
       navigate("/dashboard");
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
-        "Login failed. Check your credentials.";
-      toast.error(msg);
+      toast.error(getErrorMessage(err, "Login failed. Check your credentials."));
     } finally {
       setLoading(false);
     }
